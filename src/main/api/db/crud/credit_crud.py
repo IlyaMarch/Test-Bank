@@ -3,5 +3,5 @@ from src.main.api.db.models.credit_table import Credit
 
 class CreditCrud:
     @staticmethod
-    def get_credit(db: Session, account_id: int) -> Credit | None:
+    def get_credit(db: Session, account_id: int) -> Credit:
         return db.query(Credit).filter_by(account_id=account_id).first()
