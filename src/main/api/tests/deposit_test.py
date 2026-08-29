@@ -5,35 +5,31 @@ from src.main.api.classes.api_manager import ApiManager
 from src.main.api.models.create_user_request import CreateUserRequest
 from src.main.api.models.deposit_request import DepositRequest
 from src.main.api.db.crud.account_crud import AccountCrudDb as Account
+from src.main.api.generators.num_generator import RandomNumberGenerator
 
 
 @pytest.mark.api
 class TestDeposit:
-    def test_deposit_positive(self, db_session: Session, api_manager: ApiManager, create_user_request: CreateUserRequest):
-        response = api_manager.user_steps.create_account(create_user_request)
+    def test_deposit_positive(self, db_session: Session, api_manager: ApiManager, create_user_request: CreateUserRequest, create_account):
+        amount = RandomNumberGenerator.generate_deposit_amount()
 
-        assert response.balance == 0
-
-        deposit_request = DepositRequest(accountId=response.id, amount=1000.5)
+        deposit_request = DepositRequest(accountId=create_account.id, amount=amount)
         deposit_response = api_manager.user_steps.deposit(deposit_request, create_user_request)
 
-        assert deposit_response.balance == 1000.5
+        assert deposit_response.balance == amount, "Ожидаем что баланс пополнился на внесенную сумму"
 
-        account_from_db = Account.get_account_by_id(db_session, response.id)
-        assert account_from_db is not None
-        assert account_from_db.balance == 1000.5
+        account_from_db = Account.get_account_by_id(db_session, create_account.id)
+        assert account_from_db.balance == amount, "Ожидаем что баланс счёта в БД будет равен внесённой сумме"
 
-    def test_deposit_negative(self, db_session: Session, api_manager: ApiManager, create_user_request: CreateUserRequest):
-        response = api_manager.user_steps.create_account(create_user_request)
+    def test_deposit_negative(self, db_session: Session, api_manager: ApiManager, create_user_request: CreateUserRequest, create_account):
+        amount = RandomNumberGenerator.generate_deposit_invalid()
+        balance_before = create_account.balance
 
-        assert response.balance == 0
-
-        deposit_request = DepositRequest(accountId=response.id, amount=900)
+        deposit_request = DepositRequest(accountId=create_account.id, amount=amount)
         api_manager.user_steps.deposit_invalid(deposit_request, create_user_request)
 
-        account_from_db = Account.get_account_by_id(db_session, response.id)
-        assert account_from_db is not None
-        assert account_from_db.balance == 0
+        account_from_db = Account.get_account_by_id(db_session, create_account.id)
+        assert account_from_db.balance == balance_before, "Ожидаем что баланс счёта не изменится после невалидного теста"
 
 
 
