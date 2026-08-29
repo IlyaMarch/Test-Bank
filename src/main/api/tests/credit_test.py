@@ -6,11 +6,12 @@ from sqlalchemy.orm import Session
 from src.main.api.db.crud.credit_crud import CreditCrud as Credit
 from src.main.api.generators.num_generator import RandomNumberGenerator
 from src.main.api.db.crud.account_crud import AccountCrudDb as Account
+from src.main.api.models.create_account_response import CreateAccountResponse
 
 
 @pytest.mark.api
 class TestCredit:
-    def test_credit_positive(self,db_session:Session, api_manager: ApiManager, credit_user_request: CreateUserRequest, create_credit_account):
+    def test_credit_positive(self,db_session:Session, api_manager: ApiManager, credit_user_request: CreateUserRequest, create_credit_account: CreateAccountResponse):
         amount = RandomNumberGenerator.generate_credit_amount()
         term_months = RandomNumberGenerator.generate_credit_term()
 
@@ -23,7 +24,7 @@ class TestCredit:
         credit_from_db = Credit.get_credit(db_session, create_credit_account.id)
         assert credit_from_db.amount == amount,  "Ожидаем что сумма кредита в БД будет равна переданной сумме"
 
-    def test_credit_negative(self,db_session: Session,api_manager: ApiManager, credit_user_request: CreateUserRequest, create_credit_account):
+    def test_credit_negative(self,db_session: Session,api_manager: ApiManager, credit_user_request: CreateUserRequest, create_credit_account: CreateAccountResponse):
         amount = RandomNumberGenerator.generate_credit_invalid()
         term_months = RandomNumberGenerator.generate_credit_term()
         balance_before = create_credit_account.balance
