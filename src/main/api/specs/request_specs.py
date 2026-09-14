@@ -2,7 +2,6 @@ from src.main.api.models import login_user_request
 from src.main.api.models.login_user_request import LoginUserRequest
 from src.main.api.models.login_user_response import LoginUserResponse
 import requests
-from src.main.api.configs.config import Config
 
 
 class RequestSpecs:
