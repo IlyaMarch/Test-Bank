@@ -6,11 +6,12 @@ from src.main.api.models.transfer_request import TransferRequest
 from src.main.api.db.crud.transaction_crud import TransactionCrud as Transaction
 from src.main.api.generators.num_generator import RandomNumberGenerator
 from src.main.api.db.crud.account_crud import AccountCrudDb as Account
+from src.main.api.models.create_user_request import CreateUserRequest
 
 
 @pytest.mark.api
 class TestTransfer:
-    def test_transfer_positive(self, db_session: Session, api_manager: ApiManager, create_account,deposit_account, create_user_request, deposit_amount):
+    def test_transfer_positive(self, db_session: Session, api_manager: ApiManager, create_account,deposit_account, create_user_request: CreateUserRequest, deposit_amount: float):
         transfer_amount = RandomNumberGenerator.generate_transfer_amount(deposit_amount)
 
         transfer_request = TransferRequest(fromAccountId= deposit_account.id, toAccountId=create_account.id, amount=transfer_amount)
